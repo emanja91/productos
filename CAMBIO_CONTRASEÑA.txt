@@ -1,0 +1,289 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║              SISTEMA DE CAMBIO DE CONTRASEÑA - PRIMER INGRESO               ║
+║                        DOCUMENTACIÓN COMPLETA                                ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+✅ NUEVA FUNCIONALIDAD IMPLEMENTADA:
+═══════════════════════════════════════════════════════════════════════════════
+
+Se agregó un sistema de cambio de contraseña obligatorio para usuarios que
+ingresan por primera vez con una contraseña por defecto.
+
+
+📋 ARCHIVOS MODIFICADOS:
+═══════════════════════════════════════════════════════════════════════════════
+
+1. ✅ LOGIN.PY
+   ─────────────────────────────────────────────────────────────────────────
+   • Nueva clase: VentanaCambiarClave
+     - Interfaz gráfica para cambio de contraseña
+     - Validaciones de campos
+     - Diseño moderno con alertas
+   
+   • Modificado método: verificar_login()
+     - Detecta si es primer ingreso
+     - Muestra ventana de cambio obligatorio
+     - Permite continuar solo después del cambio
+
+
+2. ✅ SESION.PY
+   ─────────────────────────────────────────────────────────────────────────
+   • Nueva variable: clave_actual
+     - Almacena la contraseña actual del usuario
+   
+   • Nueva lista: claves_por_defecto
+     - Define contraseñas que indican primer ingreso
+     - Valores: ["1234", "0000", "admin", "password"]
+   
+   • Nuevo método: es_primer_ingreso()
+     - Detecta si usa contraseña por defecto
+   
+   • Nuevo método: cambiar_clave(clave_actual, clave_nueva)
+     - Cambia la contraseña del usuario
+     - Funciona en modo local y MySQL
+   
+   • Nuevos métodos internos:
+     - _cambiar_clave_local(): Actualiza en modo local
+     - _cambiar_clave_bd(): Actualiza en base de datos MySQL
+
+
+🔄 FLUJO DEL SISTEMA:
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         1. USUARIO HACE LOGIN                               │
+│                    (ej: admin / 1234)                                       │
+└────────────────────────────┬────────────────────────────────────────────────┘
+                             │
+                             ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    2. SISTEMA VERIFICA CREDENCIALES                         │
+│                        ✓ Correctas → Continuar                              │
+│                        ✗ Incorrectas → Error                                │
+└────────────────────────────┬────────────────────────────────────────────────┘
+                             │
+                             ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                  3. ¿ES PRIMER INGRESO?                                     │
+│           (¿Usa contraseña por defecto: 1234, 0000, etc.?)                  │
+└────────────┬───────────────────────────────────────────┬────────────────────┘
+             │ SÍ                                        │ NO
+             ▼                                           ▼
+┌─────────────────────────────┐          ┌──────────────────────────────────┐
+│  4a. VENTANA CAMBIO CLAVE   │          │  4b. ABRIR DASHBOARD             │
+│  ⚠️  CAMBIO OBLIGATORIO     │          │  ✓ Acceso directo al sistema    │
+│                             │          │                                  │
+│  Campos:                    │          └──────────────────────────────────┘
+│  • Contraseña actual        │
+│  • Nueva contraseña         │
+│  • Confirmar nueva          │
+│                             │
+│  [CAMBIAR CONTRASEÑA]       │
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                       5. VALIDACIONES                                       │
+│  ✓ Todos los campos llenos                                                  │
+│  ✓ Contraseña actual correcta                                               │
+│  ✓ Nueva contraseña ≥ 4 caracteres                                          │
+│  ✓ Nueva ≠ Contraseña actual                                                │
+│  ✓ Nueva = Confirmar                                                        │
+└────────────────────────────┬────────────────────────────────────────────────┘
+                             │
+                             ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                  6. ACTUALIZAR CONTRASEÑA                                   │
+│                                                                             │
+│  Modo Local:  usuarios_default[usuario]["clave"] = nueva                   │
+│  Modo MySQL:  UPDATE usuarios SET clave = nueva WHERE usuario = usuario    │
+└────────────────────────────┬────────────────────────────────────────────────┘
+                             │
+                             ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    7. ABRIR DASHBOARD                                       │
+│                   ✓ Contraseña actualizada                                  │
+│                   ✓ Usuario puede acceder                                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+🎨 INTERFAZ DE CAMBIO DE CONTRASEÑA:
+═══════════════════════════════════════════════════════════════════════════════
+
+┌───────────────────────────────────────────────────────┐
+│                                                       │
+│                    ⚠️                                 │
+│         CAMBIO DE CONTRASEÑA REQUERIDO               │
+│                                                       │
+├───────────────────────────────────────────────────────┤
+│                                                       │
+│  Por seguridad, debe cambiar su contraseña           │
+│  antes de continuar.                                  │
+│                                                       │
+│  Contraseña Actual                                    │
+│  [●●●●●●●●●]                                         │
+│  ────────────────────────                            │
+│                                                       │
+│  Nueva Contraseña                                     │
+│  [●●●●●●●●●]                                         │
+│  ────────────────────────                            │
+│                                                       │
+│  Confirmar Nueva Contraseña                           │
+│  [●●●●●●●●●]                                         │
+│  ────────────────────────                            │
+│                                                       │
+│  ⚙️ Requisitos: Mínimo 4 caracteres                  │
+│                                                       │
+│  ┌───────────────────────────────────────┐           │
+│  │    CAMBIAR CONTRASEÑA                 │           │
+│  └───────────────────────────────────────┘           │
+│                                                       │
+└───────────────────────────────────────────────────────┘
+
+
+🔒 CONTRASEÑAS POR DEFECTO (Primer Ingreso):
+═══════════════════════════════════════════════════════════════════════════════
+
+El sistema detecta como "primer ingreso" las siguientes contraseñas:
+   • "1234"
+   • "0000"
+   • "admin"
+   • "password"
+
+Si un usuario ingresa con cualquiera de estas, se le fuerza cambiar.
+
+
+📋 USUARIOS DE PRUEBA (Modo Local):
+═══════════════════════════════════════════════════════════════════════════════
+
+Usuario       Contraseña    ¿Primer Ingreso?    Acción
+──────────────────────────────────────────────────────────────────────────────
+admin         1234          ✓ SÍ                Cambio obligatorio
+usuario       1234          ✓ SÍ                Cambio obligatorio
+invitado      0000          ✓ SÍ                Cambio obligatorio
+
+
+📋 VALIDACIONES IMPLEMENTADAS:
+═══════════════════════════════════════════════════════════════════════════════
+
+1. ✅ Campos vacíos
+   → "Por favor, complete todos los campos"
+
+2. ✅ Contraseña muy corta
+   → "La contraseña debe tener al menos 4 caracteres"
+
+3. ✅ Las contraseñas no coinciden
+   → "Las contraseñas no coinciden"
+
+4. ✅ Nueva contraseña igual a la actual
+   → "La nueva contraseña debe ser diferente a la actual"
+
+5. ✅ Contraseña actual incorrecta
+   → "La contraseña actual es incorrecta"
+
+
+🧪 PROBAR EL SISTEMA:
+═══════════════════════════════════════════════════════════════════════════════
+
+OPCIÓN 1: Prueba automatizada
+──────────────────────────────
+   python test_cambio_clave.py
+   
+   Esto prueba:
+   • Detección de primer ingreso
+   • Cambio de contraseña
+   • Validaciones
+   • Login con nueva contraseña
+
+
+OPCIÓN 2: Prueba manual con interfaz
+──────────────────────────────────────
+   1. Ejecuta: python login.py
+   
+   2. Ingresa credenciales por defecto:
+      Usuario: admin
+      Contraseña: 1234
+   
+   3. Verás el mensaje:
+      "⚠️ Primer Ingreso
+       Por seguridad, debe cambiar su contraseña."
+   
+   4. Se abrirá la ventana de cambio de contraseña
+   
+   5. Completa los campos:
+      • Contraseña Actual: 1234
+      • Nueva Contraseña: TuNuevaClave123
+      • Confirmar: TuNuevaClave123
+   
+   6. Click en "CAMBIAR CONTRASEÑA"
+   
+   7. Verás: "✓ Contraseña Cambiada
+                Su contraseña ha sido cambiada exitosamente.
+                Ya puede usar el sistema."
+   
+   8. Se abre el dashboard automáticamente
+   
+   9. Para próximos accesos, usa:
+      Usuario: admin
+      Contraseña: TuNuevaClave123
+
+
+💾 CAMBIO DE CONTRASEÑA EN MYSQL:
+═══════════════════════════════════════════════════════════════════════════════
+
+Si usas MySQL (USAR_BASE_DE_DATOS = True):
+
+1. El sistema ejecuta:
+   UPDATE usuarios SET clave = 'nueva_clave' WHERE usuario = 'admin';
+
+2. La contraseña se actualiza en la base de datos
+
+3. Puedes verificar en phpMyAdmin:
+   SELECT usuario, clave FROM usuarios WHERE usuario = 'admin';
+
+IMPORTANTE: En producción, usa hash en las contraseñas:
+   UPDATE usuarios SET clave = SHA2('nueva_clave', 256) WHERE usuario = 'admin';
+
+
+⚙️ CONFIGURACIÓN:
+═══════════════════════════════════════════════════════════════════════════════
+
+Para agregar más contraseñas por defecto, edita sesion.py línea ~20:
+
+   self.claves_por_defecto = ["1234", "0000", "admin", "password", "123456"]
+
+Para cambiar longitud mínima de contraseña, edita login.py línea ~390:
+
+   if len(clave_nueva) < 4:  # ← Cambiar aquí
+
+
+🎯 VENTAJAS DE ESTA FUNCIONALIDAD:
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ Seguridad mejorada (contraseñas únicas por usuario)
+✅ Cumple con buenas prácticas de desarrollo
+✅ Experiencia de usuario fluida
+✅ Validaciones completas
+✅ Funciona con BD y sin BD
+✅ Interfaz intuitiva y moderna
+✅ Es obligatorio (no se puede omitir)
+✅ Fácil de usar para principiantes
+
+
+📞 SOLUCIÓN DE PROBLEMAS:
+═══════════════════════════════════════════════════════════════════════════════
+
+PROBLEMA: No se abre la ventana de cambio
+SOLUCIÓN: Verifica que la contraseña sea una de las por defecto
+
+PROBLEMA: Error al cambiar contraseña en MySQL
+SOLUCIÓN: Verifica conexión a BD y permisos UPDATE
+
+PROBLEMA: La nueva contraseña no funciona
+SOLUCIÓN: Asegúrate de hacer logout y login nuevamente
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║          ¡SISTEMA DE CAMBIO DE CONTRASEÑA IMPLEMENTADO! 🎉                  ║
+║              Ahora tu aplicación es más segura                               ║
+╚══════════════════════════════════════════════════════════════════════════════╝

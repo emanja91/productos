@@ -1,0 +1,212 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    SISTEMA DE LOGIN - INVENTARIO                             ║
+║                         CONFIGURACIÓN COMPLETA                               ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+📁 ARCHIVOS CREADOS/MODIFICADOS:
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ login.py                  → Formulario de login con interfaz moderna
+✅ sesion.py                 → Sistema de autenticación (BD o local)
+✅ formulario_articulos.py   → Sistema principal de inventario
+✅ test_sesion.py            → Script de prueba del sistema
+✅ crear_bd_usuarios.sql     → Script SQL para crear BD (opcional)
+✅ README_LOGIN.txt          → Documentación completa
+
+
+🔄 FLUJO DEL SISTEMA:
+═══════════════════════════════════════════════════════════════════════════════
+
+   ┌─────────────────┐
+   │   login.py      │  ← Usuario ejecuta este archivo
+   │  (Formulario)   │
+   └────────┬────────┘
+            │
+            │ Usa
+            ▼
+   ┌─────────────────┐
+   │   sesion.py     │  ← Valida credenciales
+   │ (Autenticación) │
+   └────────┬────────┘
+            │
+            │ Si login exitoso
+            ▼
+   ┌─────────────────┐
+   │ formulario_     │  ← Abre el sistema completo
+   │  articulos.py   │
+   └─────────────────┘
+
+
+🎯 CÓMO USAR EL SISTEMA:
+═══════════════════════════════════════════════════════════════════════════════
+
+1️⃣  EJECUTAR EL PROGRAMA:
+   
+   En la terminal, ejecuta:
+   
+   python login.py
+
+
+2️⃣  INICIAR SESIÓN:
+   
+   Usa una de estas credenciales:
+   
+   ┌──────────────────────────────────────┐
+   │ Usuario: admin    | Password: 1234   │
+   │ Usuario: usuario  | Password: 1234   │
+   │ Usuario: invitado | Password: 0000   │
+   └──────────────────────────────────────┘
+
+
+3️⃣  ACCEDER AL SISTEMA:
+   
+   Tras login exitoso:
+   - La ventana de login se cierra automáticamente
+   - Se abre el Sistema de Gestión de Inventario
+   - Ya puedes gestionar artículos
+
+
+⚙️  CONFIGURACIÓN AVANZADA:
+═══════════════════════════════════════════════════════════════════════════════
+
+📌 CAMBIAR ENTRE MODO LOCAL Y BASE DE DATOS:
+
+   Edita login.py, línea ~278:
+   
+   USAR_BASE_DE_DATOS = False  ← Modo local (por defecto)
+   USAR_BASE_DE_DATOS = True   ← Modo MySQL
+
+
+📌 CONFIGURAR CONEXIÓN MySQL:
+
+   Edita sesion.py, línea ~24:
+   
+   self.bd_config = {
+       'host': 'localhost',      ← Cambiar si es necesario
+       'user': 'root',           ← Tu usuario MySQL
+       'password': '',           ← Tu contraseña MySQL
+       'database': 'inventario'  ← Nombre de la BD
+   }
+
+
+📌 AGREGAR NUEVOS USUARIOS (Modo local):
+
+   Edita sesion.py, línea ~18:
+   
+   self.usuarios_default = {
+       "admin": "1234",
+       "usuario": "1234",
+       "nuevo": "password123"  ← Agregar aquí
+   }
+
+
+🧪 PRUEBAS:
+═══════════════════════════════════════════════════════════════════════════════
+
+Para probar el sistema de autenticación sin interfaz gráfica:
+
+   python test_sesion.py
+
+Esto ejecutará pruebas automáticas de:
+   ✓ Credenciales correctas
+   ✓ Contraseña incorrecta
+   ✓ Usuario inexistente
+   ✓ Todos los usuarios disponibles
+
+
+💾 CREAR BASE DE DATOS MySQL (OPCIONAL):
+═══════════════════════════════════════════════════════════════════════════════
+
+Si quieres usar MySQL en lugar de credenciales locales:
+
+1️⃣  Ejecuta el script SQL:
+   
+   mysql -u root -p < crear_bd_usuarios.sql
+   
+   O desde phpMyAdmin: Importar > crear_bd_usuarios.sql
+
+
+2️⃣  Cambia la configuración en login.py:
+   
+   USAR_BASE_DE_DATOS = True
+
+
+3️⃣  Ejecuta el sistema:
+   
+   python login.py
+
+
+🎨 CARACTERÍSTICAS DE LA INTERFAZ:
+═══════════════════════════════════════════════════════════════════════════════
+
+✨ Diseño moderno y profesional
+✨ Colores coherentes con el tema del sistema
+✨ Centrado automático en pantalla
+✨ Validación de campos vacíos
+✨ Mensajes de error claros
+✨ Botón de ayuda con credenciales
+✨ Efectos hover en botones
+✨ Soporte para Enter (enviar formulario)
+✨ Transición suave al sistema principal
+
+
+🔒 SEGURIDAD:
+═══════════════════════════════════════════════════════════════════════════════
+
+⚠️  MODO LOCAL (para aprendizaje):
+   - Credenciales en texto plano
+   - Solo para desarrollo/aprendizaje
+   - NO usar en producción
+
+✅  MODO MySQL (más seguro):
+   - Consultas parametrizadas (previene SQL Injection)
+   - Separación de lógica de negocio
+   - Recomendado: implementar hashing de contraseñas
+
+
+📚 CONCEPTOS DE PROGRAMACIÓN APLICADOS:
+═══════════════════════════════════════════════════════════════════════════════
+
+✓ Programación Orientada a Objetos (POO)
+✓ Módulos y paquetes en Python
+✓ Tkinter para interfaces gráficas
+✓ Manejo de eventos
+✓ Validación de formularios
+✓ Conexión a base de datos (MySQL)
+✓ Manejo de excepciones
+✓ Documentación con docstrings
+✓ Buenas prácticas de código
+
+
+🐛 SOLUCIÓN DE PROBLEMAS COMUNES:
+═══════════════════════════════════════════════════════════════════════════════
+
+❌ Error: "No module named 'sesion'"
+   ✅ Solución: Asegúrate de que sesion.py esté en la misma carpeta
+
+❌ Error: "No se pudo abrir el sistema"
+   ✅ Solución: Verifica que formulario_articulos.py exista
+
+❌ Error de conexión MySQL
+   ✅ Solución: Cambia USAR_BASE_DE_DATOS = False
+
+❌ "Usuario o contraseña incorrectos"
+   ✅ Solución: Haz clic en "❓ Ayuda" para ver credenciales
+
+
+📞 SOPORTE:
+═══════════════════════════════════════════════════════════════════════════════
+
+Para ayuda adicional:
+   - Revisa README_LOGIN.txt
+   - Ejecuta test_sesion.py para verificar el sistema
+   - Consulta los comentarios en el código
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                           ¡SISTEMA LISTO PARA USAR!                          ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+Autor: Eduardo Manjarres
+Fecha: Febrero 2026
+Versión: 1.0 - Completamente funcional

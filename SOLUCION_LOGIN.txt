@@ -1,0 +1,206 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    GUÍA RÁPIDA - SOLUCIÓN DE LOGIN                           ║
+║                           ACTUALIZADO PARA MYSQL                             ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+✅ CAMBIOS REALIZADOS:
+═══════════════════════════════════════════════════════════════════════════════
+
+1. ✅ Actualizado sesion.py para tu estructura de tabla
+2. ✅ Actualizado login.py para usar MySQL por defecto
+3. ✅ Actualizado crear_bd_usuarios.sql con tu estructura de tabla
+4. ✅ Creado test_mysql.py para diagnosticar problemas de conexión
+
+
+📋 TU ESTRUCTURA DE TABLA:
+═══════════════════════════════════════════════════════════════════════════════
+
+CREATE TABLE usuarios (
+    Id_usuarios INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL,
+    apellido VARCHAR(50) NOT NULL,
+    usuario VARCHAR(80) NOT NULL,
+    clave VARCHAR(100) NOT NULL,
+    rol ENUM('cliente','administrador','empleado') DEFAULT 'empleado' NOT NULL
+);
+
+
+🔧 PASOS PARA SOLUCIONAR EL LOGIN:
+═══════════════════════════════════════════════════════════════════════════════
+
+PASO 1: VERIFICAR MYSQL Y LA BASE DE DATOS
+───────────────────────────────────────────────────────────────────────────────
+
+   a) Asegúrate de que MySQL esté corriendo:
+      - Si usas XAMPP: Inicia Apache y MySQL
+      - Si usas WAMP: Inicia los servicios
+      - Si es nativo: Verifica el servicio de Windows
+
+   b) Verificar que existe la base de datos 'inventario':
+      - Abre phpMyAdmin (http://localhost/phpmyadmin)
+      - Busca la base de datos 'inventario'
+      - Si NO existe, créala
+
+
+PASO 2: EJECUTAR EL DIAGNÓSTICO
+───────────────────────────────────────────────────────────────────────────────
+
+   Ejecuta el script de diagnóstico para ver dónde está el problema:
+
+   python test_mysql.py
+
+   Este script te dirá exactamente qué está mal:
+   ✓ ¿MySQL está corriendo?
+   ✓ ¿La base de datos existe?
+   ✓ ¿La tabla usuarios existe?
+   ✓ ¿Hay usuarios en la tabla?
+   ✓ ¿El login funciona?
+
+
+PASO 3: CREAR/ACTUALIZAR LA TABLA USUARIOS
+───────────────────────────────────────────────────────────────────────────────
+
+   Opción A - Desde phpMyAdmin:
+   ────────────────────────────
+   1. Abre phpMyAdmin
+   2. Selecciona la base de datos 'inventario'
+   3. Ve a "Importar"
+   4. Selecciona el archivo: crear_bd_usuarios.sql
+   5. Click en "Continuar"
+
+   Opción B - Desde terminal/CMD:
+   ───────────────────────────────
+   mysql -u root -p inventario < crear_bd_usuarios.sql
+
+   Opción C - Copiar y pegar en phpMyAdmin SQL:
+   ─────────────────────────────────────────────
+   1. Abre phpMyAdmin > inventario > SQL
+   2. Copia y pega el contenido de crear_bd_usuarios.sql
+   3. Click en "Continuar"
+
+
+PASO 4: VERIFICAR QUE HAYA USUARIOS
+───────────────────────────────────────────────────────────────────────────────
+
+   En phpMyAdmin o MySQL, ejecuta:
+
+   SELECT * FROM usuarios;
+
+   Deberías ver usuarios como:
+   - admin / 1234 (administrador)
+   - usuario / 1234 (empleado)
+   - invitado / 0000 (cliente)
+
+   Si NO hay usuarios, insértalos:
+
+   INSERT INTO usuarios (nombre, apellido, usuario, clave, rol) VALUES
+   ('Juan', 'Pérez', 'admin', '1234', 'administrador'),
+   ('María', 'González', 'usuario', '1234', 'empleado'),
+   ('Pedro', 'Ramírez', 'invitado', '0000', 'cliente');
+
+
+PASO 5: PROBAR EL LOGIN
+───────────────────────────────────────────────────────────────────────────────
+
+   Ejecuta la aplicación:
+
+   python login.py
+
+   Ingresa las credenciales:
+   Usuario: admin
+   Contraseña: 1234
+
+   Si funciona → ✅ Se abrirá el sistema de inventario
+   Si NO funciona → ❌ Revisa los pasos anteriores
+
+
+🐛 ERRORES COMUNES Y SOLUCIONES:
+═══════════════════════════════════════════════════════════════════════════════
+
+ERROR 1: "Error de conexión a BD: Unknown database 'inventario'"
+──────────────────────────────────────────────────────────────────────────────
+   SOLUCIÓN:
+   - Crea la base de datos en MySQL:
+     CREATE DATABASE inventario;
+
+
+ERROR 2: "Error: Tabla 'usuarios' no existe"
+──────────────────────────────────────────────────────────────────────────────
+   SOLUCIÓN:
+   - Ejecuta el script crear_bd_usuarios.sql (ver PASO 3)
+
+
+ERROR 3: "Usuario o contraseña incorrectos"
+──────────────────────────────────────────────────────────────────────────────
+   SOLUCIÓN:
+   - Verifica que existan usuarios en la tabla (ver PASO 4)
+   - Asegúrate de escribir bien el usuario y contraseña
+   - Verifica con: SELECT * FROM usuarios WHERE usuario = 'admin';
+
+
+ERROR 4: "Access denied for user 'root'@'localhost'"
+──────────────────────────────────────────────────────────────────────────────
+   SOLUCIÓN:
+   - Tu MySQL usa contraseña para root
+   - Edita sesion.py, línea ~30:
+     'password': 'TU_CONTRASEÑA_MYSQL',
+
+
+ERROR 5: "Can't connect to MySQL server"
+──────────────────────────────────────────────────────────────────────────────
+   SOLUCIÓN:
+   - MySQL no está corriendo
+   - Inicia MySQL desde XAMPP/WAMP
+   - O inicia el servicio de Windows
+
+
+ERROR 6: "No module named 'mysql'"
+──────────────────────────────────────────────────────────────────────────────
+   SOLUCIÓN:
+   - Instala el conector de MySQL:
+     pip install mysql-connector-python
+
+
+⚙️ CONFIGURACIÓN ALTERNATIVA - SIN MYSQL:
+═══════════════════════════════════════════════════════════════════════════════
+
+Si NO quieres usar MySQL (para pruebas rápidas):
+
+1. Edita login.py, línea ~278:
+   USAR_BASE_DE_DATOS = False
+
+2. Usa estas credenciales locales:
+   - admin / 1234
+   - usuario / 1234
+   - invitado / 0000
+
+3. Ejecuta: python login.py
+
+
+📞 CHECKLIST DE VERIFICACIÓN:
+═══════════════════════════════════════════════════════════════════════════════
+
+Antes de ejecutar login.py, verifica:
+
+[ ] MySQL está corriendo
+[ ] Base de datos 'inventario' existe
+[ ] Tabla 'usuarios' existe con la estructura correcta
+[ ] Hay al menos un usuario en la tabla
+[ ] La configuración en sesion.py es correcta (host, user, password, database)
+[ ] El módulo mysql-connector-python está instalado
+
+Si TODO está OK, ejecuta:
+   python login.py
+
+
+🎯 RESUMEN RÁPIDO:
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Ejecuta: python test_mysql.py  (para diagnosticar)
+2. Sigue las soluciones que te indique el diagnóstico
+3. Ejecuta: python login.py  (para usar el sistema)
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  Si sigues estos pasos, tu login FUNCIONARÁ correctamente con MySQL! 🎉     ║
+╚══════════════════════════════════════════════════════════════════════════════╝

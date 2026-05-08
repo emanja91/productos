@@ -1,0 +1,176 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║            DASHBOARD - NOMBRE DE USUARIO PERSONALIZADO                      ║
+║                      CAMBIOS IMPLEMENTADOS                                   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+✅ CAMBIOS REALIZADOS:
+═══════════════════════════════════════════════════════════════════════════════
+
+1. ✅ SESION.PY - Sistema de Autenticación
+   ────────────────────────────────────────────────────────────────────────────
+   • Actualizado modo LOCAL con datos completos de usuarios:
+     - admin → "Administrador del Sistema" (administrador)
+     - usuario → "Usuario Regular" (empleado)
+     - invitado → "Usuario Invitado" (cliente)
+   
+   • Modo MySQL ya guardaba: nombre, apellido, rol
+   
+   • Nuevos métodos disponibles:
+     - obtener_nombre_completo() → Retorna "Nombre Apellido"
+     - obtener_rol_usuario() → Retorna el rol del usuario
+     - obtener_datos_usuario() → Retorna todos los datos
+
+
+2. ✅ FORMULARIO_ARTICULOS.PY - Dashboard
+   ────────────────────────────────────────────────────────────────────────────
+   • Modificado __init__ para aceptar parámetros:
+     - nombre_usuario: Nombre completo del usuario
+     - rol_usuario: Rol del usuario
+   
+   • Actualizado el header para mostrar:
+     - 👤 Nombre completo (en lugar de "Admin")
+     - 🔑 Rol del usuario (debajo del nombre)
+
+
+3. ✅ LOGIN.PY - Formulario de Login
+   ────────────────────────────────────────────────────────────────────────────
+   • Modificado abrir_sistema_inventario() para:
+     - Obtener nombre completo del usuario logueado
+     - Obtener rol del usuario logueado
+     - Pasar estos datos al crear el DashboardArticulos
+
+
+📊 ANTES vs DESPUÉS:
+═══════════════════════════════════════════════════════════════════════════════
+
+ANTES:
+   ┌─────────────────────────────────────────────────┐
+   │ 📦 SISTEMA DE INVENTARIO        👤 Admin       │
+   └─────────────────────────────────────────────────┘
+
+DESPUÉS (con MySQL):
+   ┌─────────────────────────────────────────────────┐
+   │ 📦 SISTEMA DE INVENTARIO    👤 Juan Pérez      │
+   │                             🔑 Administrador    │
+   └─────────────────────────────────────────────────┘
+
+DESPUÉS (modo local con 'admin'):
+   ┌─────────────────────────────────────────────────┐
+   │ 📦 SISTEMA DE INVENTARIO    👤 Administrador del Sistema │
+   │                             🔑 Administrador    │
+   └─────────────────────────────────────────────────┘
+
+
+🔄 FLUJO COMPLETO:
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Usuario ejecuta: python login.py
+
+2. Ingresa credenciales (ej: admin / 1234)
+
+3. Sistema verifica en BD o modo local
+
+4. Si es correcto:
+   ├─ Obtiene nombre completo ("Juan Pérez")
+   ├─ Obtiene rol ("administrador")
+   └─ Pasa estos datos al dashboard
+
+5. Dashboard muestra:
+   ├─ 👤 Nombre completo en header
+   └─ 🔑 Rol debajo del nombre
+
+
+🧪 PROBAR LOS CAMBIOS:
+═══════════════════════════════════════════════════════════════════════════════
+
+OPCIÓN 1: Ejecutar test
+────────────────────────
+   python test_nombre_usuario.py
+   
+   Esto probará las credenciales locales y mostrará los nombres.
+
+
+OPCIÓN 2: Ejecutar el login completo
+─────────────────────────────────────
+   python login.py
+   
+   Credenciales de prueba:
+   
+   CON MYSQL (USAR_BASE_DE_DATOS = True):
+   • admin / 1234 → Muestra el nombre de la BD
+   
+   SIN MYSQL (USAR_BASE_DE_DATOS = False):
+   • admin / 1234 → "Administrador del Sistema"
+   • usuario / 1234 → "Usuario Regular"
+   • invitado / 0000 → "Usuario Invitado"
+
+
+📋 USUARIOS EN MODO LOCAL:
+═══════════════════════════════════════════════════════════════════════════════
+
+Usuario       Contraseña    Nombre Completo                Rol
+─────────────────────────────────────────────────────────────────────────────
+admin         1234          Administrador del Sistema      administrador
+usuario       1234          Usuario Regular                empleado
+invitado      0000          Usuario Invitado               cliente
+
+
+📋 USUARIOS EN MYSQL (si ejecutaste crear_bd_usuarios.sql):
+═══════════════════════════════════════════════════════════════════════════════
+
+Usuario       Contraseña    Nombre Completo                Rol
+─────────────────────────────────────────────────────────────────────────────
+admin         1234          Juan Pérez                     administrador
+usuario       1234          María González                 empleado
+invitado      0000          Pedro Ramírez                  cliente
+empleado1     1234          Ana López                      empleado
+
+
+💡 VENTAJAS DE ESTOS CAMBIOS:
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ Personalización: Cada usuario ve su nombre real
+✅ Profesional: Apariencia más seria y profesional
+✅ Claridad: Se sabe quién está usando el sistema
+✅ Roles visibles: El usuario conoce sus permisos
+✅ Auditoría: Se puede rastrear quién hace qué
+✅ Flexible: Funciona con BD y sin BD
+
+
+🔧 CONFIGURACIÓN ADICIONAL:
+═══════════════════════════════════════════════════════════════════════════════
+
+Si quieres agregar más usuarios en modo local, edita sesion.py:
+
+self.usuarios_default = {
+    "admin": {
+        "clave": "1234",
+        "nombre": "Tu Nombre",
+        "apellido": "Tu Apellido",
+        "rol": "administrador"
+    },
+    "nuevousuario": {
+        "clave": "password",
+        "nombre": "Nuevo",
+        "apellido": "Usuario",
+        "rol": "empleado"
+    }
+}
+
+
+📞 VERIFICACIÓN RÁPIDA:
+═══════════════════════════════════════════════════════════════════════════════
+
+1. ¿Ejecuta login.py sin errores? → ✓
+2. ¿Al hacer login se cierra la ventana? → ✓
+3. ¿Se abre el dashboard? → ✓
+4. ¿Se ve el nombre completo en lugar de "Admin"? → ✓
+5. ¿Se ve el rol debajo del nombre? → ✓
+
+Si todo es ✓ → ¡FUNCIONA PERFECTAMENTE! 🎉
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    ¡CAMBIOS IMPLEMENTADOS EXITOSAMENTE!                      ║
+║                 El dashboard ahora es personalizado 🎯                       ║
+╚══════════════════════════════════════════════════════════════════════════════╝
